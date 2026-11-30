@@ -22,7 +22,7 @@ export async function wyslijVoucher(env, adres, v) {
   const tekst =
 `Dzień dobry,
 
-w załączniku przesyłam voucher na sesję w pakiecie ${v.pakiet}. Kod vouchera to ${v.kod}, a voucher jest ważny do ${dataSlownie(v.wazny_do)}. Fakturę wyślę osobną wiadomością.
+w załączniku przesyłam voucher na sesję w pakiecie ${v.pakiet}. Kod vouchera to ${v.kod}, a voucher jest ważny do ${dataSlownie(v.wazny_do)}.${v.faktura ? " Fakturę wyślę osobną wiadomością." : ""}
 
 Aby umówić sesję, wystarczy wypełnić formularz na michalciemiega.pl i wpisać w nim kod. Rodzaj sesji i termin osoba obdarowana wybiera sama. Voucher można przekazać innej osobie.
 

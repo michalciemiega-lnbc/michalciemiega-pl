@@ -1,5 +1,5 @@
 // Webhook Stripe: po opłaceniu zamówienia tworzy voucher, wysyła go kupującej
-// i powiadamia Michała, że trzeba wystawić fakturę w Betterfly.
+// i powiadamia Michała (z danymi do faktury, jeśli kupujący podał NIP).
 import { sprawdzPodpisStripe, dzisWarszawa } from "../_lib/stripe.js";
 import { nowyKod, dodajMiesiace, PAKIETY } from "../_lib/admin.js";
 import { wyslijVoucher } from "../_lib/wysylka.js";
@@ -18,7 +18,7 @@ async function powiadom(env, v, s, wysylka) {
     ["Kupująca", v.kupujaca],
     ["E-mail", v.email],
     ["Imię na voucherze", v.dla || "bez imienia"],
-    ["Dane do faktury", v.faktura || "na imię i nazwisko"],
+    ["Faktura", v.faktura || "nie (osoba prywatna bez NIP)"],
     ["Data zakupu", v.data_zakupu],
     ["Płatność Stripe", s.payment_intent || s.id],
     ["Voucher do kupującej", wysylka.ok ? "wysłany automatycznie" : "NIE WYSŁANY – wyślij z panelu /admin/"],
@@ -28,8 +28,8 @@ async function powiadom(env, v, s, wysylka) {
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: OD, to: [DO], reply_to: v.email,
-      subject: `Opłacony voucher ${v.pakiet} (${v.kupujaca}) – wystaw fakturę`,
-      text: wiersze.map(([k, w]) => `${k}: ${w}`).join("\n") + "\n\nFakturę wystaw w Betterfly najpóźniej do 15. dnia następnego miesiąca.",
+      subject: `Opłacony voucher ${v.pakiet} (${v.kupujaca})${v.faktura ? " – wystaw fakturę" : ""}`,
+      text: wiersze.map(([k, w]) => `${k}: ${w}`).join("\n") + (v.faktura ? "\n\nFakturę na firmę wystaw w Betterfly najpóźniej do 15. dnia następnego miesiąca." : "\n\nSprzedaż bez faktury: wpisz ją do ewidencji sprzedaży."),
     }),
   });
 }
