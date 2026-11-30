@@ -1,6 +1,8 @@
-// Cloudflare Pages Function: przyjmuje zamówienie vouchera i wysyła je mailem
-// do Michała przez Resend. Na razie płatność przelewem albo BLIK-iem i ręczne
-// wysłanie vouchera; automatyzację (kod, PDF, operator płatności) dodamy później.
+// Cloudflare Pages Function: przyjmuje zamówienie vouchera.
+// Gdy jest ustawiony STRIPE_SECRET_KEY, tworzy płatność Stripe Checkout i zwraca jej adres;
+// voucher powstaje i wychodzi mailem po opłaceniu (functions/api/stripe-webhook.js).
+// Bez klucza działa jak dawniej: zamówienie trafia mailem do Michała, a płatność jest przelewem.
+import { CENNIK, stripe } from "../_lib/stripe.js";
 
 const DO = "michal@michalciemiega.pl";
 const OD = "Formularz michalciemiega.pl <formularz@michalciemiega.pl>";
@@ -38,6 +40,38 @@ export async function onRequestPost({ request, env }) {
     return odpowiedz(400, "Uzupełnij wymagane pola formularza.");
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(z.email)) return odpowiedz(400, "Sprawdź adres e-mail.");
+
+  if (env.STRIPE_SECRET_KEY) {
+    const nazwa = z.pakiet.split(" ")[0];
+    const c = CENNIK[nazwa];
+    const adres = new URL(request.url).origin;
+    try {
+      const s = await stripe(env, "POST", "checkout/sessions", {
+        mode: "payment",
+        locale: "pl",
+        submit_type: "pay",
+        customer_email: z.email,
+        "payment_method_types[0]": "blik",
+        "payment_method_types[1]": "p24",
+        "payment_method_types[2]": "card",
+        "line_items[0][quantity]": "1",
+        "line_items[0][price_data][currency]": "pln",
+        "line_items[0][price_data][unit_amount]": String(c.kwota),
+        "line_items[0][price_data][product_data][name]": `Voucher na sesję zdjęciową – ${nazwa}`,
+        "line_items[0][price_data][product_data][description]": c.opis,
+        "payment_intent_data[description]": `Voucher ${nazwa} – michalciemiega.pl`,
+        "metadata[pakiet]": nazwa,
+        "metadata[kupujaca]": z.imie,
+        "metadata[dla]": z.dla,
+        "metadata[faktura]": z.faktura.slice(0, 480),
+        success_url: `${adres}/voucher/dziekuje/?s={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${adres}/#voucher`,
+      });
+      return new Response(JSON.stringify({ url: s.url }), { headers: { "content-type": "application/json; charset=utf-8" } });
+    } catch (e) {
+      return odpowiedz(502, "Nie udało się rozpocząć płatności. Spróbuj za chwilę albo napisz na michal@michalciemiega.pl.");
+    }
+  }
   if (!env.RESEND_API_KEY) {
     return odpowiedz(503, "Formularz chwilowo nie działa. Napisz na michal@michalciemiega.pl.");
   }

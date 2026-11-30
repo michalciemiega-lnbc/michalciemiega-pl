@@ -51,6 +51,12 @@
       try {
         const odp = await fetch(form.action, { method: "POST", body: new FormData(form) });
         const json = await odp.json().catch(() => ({}));
+        if (odp.ok && json.url) {
+          // Zamówienie vouchera: przejście do płatności na stronie Stripe.
+          przycisk.textContent = "Przechodzę do płatności…";
+          location.href = json.url;
+          return;
+        }
         if (odp.ok) {
           form.reset();
           pokaz(form.dataset.sukces || "Wysłane.");
@@ -60,10 +66,9 @@
         }
       } catch (err) {
         pokaz("Brak połączenia. Spróbuj jeszcze raz albo napisz na michal@michalciemiega.pl.");
-      } finally {
-        przycisk.disabled = false;
-        przycisk.textContent = napis;
       }
+      przycisk.disabled = false;
+      przycisk.textContent = napis;
     });
   }
 })();
