@@ -51,9 +51,10 @@ export async function onRequestPost({ request, env }) {
         locale: "pl",
         submit_type: "pay",
         customer_email: z.email,
+        // Przelewy24 nie przyjął działalności (lista zakazanych branż P24), więc tylko BLIK i karta
+        // (z kartą Stripe pokazuje też Apple Pay i Google Pay).
         "allowed_payment_method_types[0]": "blik",
-        "allowed_payment_method_types[1]": "p24",
-        "allowed_payment_method_types[2]": "card",
+        "allowed_payment_method_types[1]": "card",
         "line_items[0][quantity]": "1",
         "line_items[0][price_data][currency]": "pln",
         "line_items[0][price_data][unit_amount]": String(c.kwota),

@@ -1,4 +1,4 @@
-// Płatności za vouchery przez Stripe Checkout (płatność na stronie Stripe: BLIK, karta, Przelewy24).
+// Płatności za vouchery przez Stripe Checkout (płatność na stronie Stripe: BLIK albo karta, w tym Apple Pay i Google Pay).
 // Klucz STRIPE_SECRET_KEY i sekret webhooka STRIPE_WEBHOOK_SECRET są zaszyfrowanymi zmiennymi w Cloudflare Pages.
 
 export const CENNIK = {
