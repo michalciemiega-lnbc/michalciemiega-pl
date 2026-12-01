@@ -55,6 +55,8 @@ export async function onRequestPost({ request, env }) {
         // (z kartą Stripe pokazuje też Apple Pay i Google Pay).
         "allowed_payment_method_types[0]": "blik",
         "allowed_payment_method_types[1]": "card",
+        // Pole na kod rabatowy (kody tworzymy w panelu Stripe jako kody promocyjne).
+        allow_promotion_codes: "true",
         "line_items[0][quantity]": "1",
         "line_items[0][price_data][currency]": "pln",
         "line_items[0][price_data][unit_amount]": String(c.kwota),
