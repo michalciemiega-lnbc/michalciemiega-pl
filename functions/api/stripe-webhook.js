@@ -14,7 +14,7 @@ async function powiadom(env, v, s, wysylka) {
   const wiersze = [
     ["Pakiet", v.pakiet],
     ["Kod", v.kod],
-    ["Kwota", zl(s.amount_total)],
+    ["Kwota", zl(s.amount_total) + (s.total_details?.amount_discount ? ` (rabat z kodu: ${zl(s.total_details.amount_discount)})` : "")],
     ["Kupująca", v.kupujaca],
     ["E-mail", v.email],
     ["Imię na voucherze", v.dla || "bez imienia"],
