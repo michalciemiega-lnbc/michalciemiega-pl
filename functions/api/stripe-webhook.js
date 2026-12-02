@@ -1,7 +1,7 @@
 // Webhook Stripe: po opłaceniu zamówienia tworzy voucher, wysyła go kupującej
 // i powiadamia Michała (z danymi do faktury, jeśli kupujący podał NIP).
 import { sprawdzPodpisStripe, dzisWarszawa } from "../_lib/stripe.js";
-import { nowyKod, dodajMiesiace, PAKIETY } from "../_lib/admin.js";
+import { nowyKodPozaKartami, dodajMiesiace, PAKIETY } from "../_lib/admin.js";
 import { wyslijVoucher } from "../_lib/wysylka.js";
 
 const DO = "michal@michalciemiega.pl";
@@ -58,7 +58,7 @@ async function zrealizuj(env, request, s) {
     wazny_do: dodajMiesiace(dataZakupu, 12),
   };
   for (let proba = 0; proba < 5 && !v.kod; proba++) {
-    const kod = nowyKod();
+    const kod = await nowyKodPozaKartami(env);
     try {
       await env.DB.prepare("INSERT INTO vouchery (kod, pakiet, kupujaca, email, dla, data_zakupu, wazny_do, stripe_sesja, kwota_gr, faktura) VALUES (?,?,?,?,?,?,?,?,?,?)")
         .bind(kod, v.pakiet, v.kupujaca, v.email, v.dla, v.data_zakupu, v.wazny_do, s.id, s.amount_total, v.faktura).run();

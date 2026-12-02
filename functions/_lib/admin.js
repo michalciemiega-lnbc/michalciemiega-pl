@@ -57,6 +57,23 @@ export function nowyKod() {
   return `MC-${z.slice(0, 4)}-${z.slice(4)}`;
 }
 
+// Losowy kod, który nie jest kodem żadnej z wydrukowanych kart PVC (tabela karty).
+export async function nowyKodPozaKartami(env) {
+  for (let i = 0; i < 10; i++) {
+    const kod = nowyKod();
+    const zajety = await env.DB.prepare("SELECT 1 FROM karty WHERE kod = ?").bind(kod).first();
+    if (!zajety) return kod;
+  }
+  throw new Error("kod");
+}
+
+// Kod wpisany z karty: dowolna wielkość liter, z myślnikami albo bez.
+export function normalizujKod(v) {
+  const z = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const m = z.match(/^MC([A-Z0-9]{4})([A-Z0-9]{4})$/);
+  return m ? `MC-${m[1]}-${m[2]}` : null;
+}
+
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 export function dataSlownie(iso) {
   const [r, m, d] = iso.split("-").map(Number);
