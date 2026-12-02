@@ -69,6 +69,12 @@
         </div>
       </div>
       <div class="pole">
+        <label for="kod_karty">Kod z karty (tylko przy voucherze na karcie)</label>
+        <input type="text" id="kod_karty" name="kod_karty" list="wolne-karty" autocomplete="off" autocapitalize="characters" placeholder="MC-XXXX-XXXX">
+        <datalist id="wolne-karty"></datalist>
+        <small id="karty-info">Przy voucherze PDF zostaw puste, kod nada się sam.</small>
+      </div>
+      <div class="pole">
         <label for="dla">Imię na voucherze (nieobowiązkowo)</label>
         <input type="text" id="dla" name="dla">
         <small>W formie „Dla …”, na przykład „Anny”.</small>
@@ -122,15 +128,18 @@
 
     async function wczytaj() {
       try {
-        const { vouchery } = await api("/api/admin/vouchery");
+        const { vouchery, wolne_karty = [] } = await api("/api/admin/vouchery");
         panel.hidden = false; logowanie.hidden = true;
+        const dl = document.getElementById("wolne-karty"); dl.innerHTML = "";
+        for (const k of wolne_karty) { const o = document.createElement("option"); o.value = k; dl.appendChild(o); }
+        document.getElementById("karty-info").textContent = `Przy voucherze PDF zostaw puste, kod nada się sam. Wolnych kart: ${wolne_karty.length}.`;
         lista.innerHTML = "";
         const widoczne = vouchery.filter(v => filtr.checked || !v.zrealizowany_at);
         if (!widoczne.length) { lista.appendChild(el("li", "Brak voucherów do pokazania.", "opis")); return; }
         for (const v of widoczne) {
           const li = el("li", "", v.zrealizowany_at ? "zrealizowany" : "");
           li.appendChild(el("span", `${v.kod}  ${v.pakiet}`, "kod"));
-          const opis = [`${v.kupujaca}, ${v.email}`, v.dla ? `dla ${v.dla}` : "", `ważny do ${slownie(v.wazny_do)}${v.przedluzony ? " (przedłużony)" : ""}`,
+          const opis = [v.z_karty ? "Na karcie" : "", `${v.kupujaca}, ${v.email}`, v.dla ? `dla ${v.dla}` : "", `ważny do ${slownie(v.wazny_do)}${v.przedluzony ? " (przedłużony)" : ""}`,
             v.wyslany_at ? `wysłany ${slownie(v.wyslany_at)}` : "jeszcze niewysłany", v.zrealizowany_at ? `zrealizowany ${slownie(v.zrealizowany_at)}` : ""].filter(Boolean).join(". ") + ".";
           li.appendChild(el("span", opis, "opis"));
           const akcje = el("div", "", "akcje");
